@@ -1,13 +1,7 @@
 import { useState, useEffect } from "react";
-import {
-  Group,
-  Loader,
-  Text,
-  ActionIcon,
-  Paper,
-  Divider,
-} from "@mantine/core";
+import { Group, Loader, Text, ActionIcon, Paper, Divider } from "@mantine/core";
 import { useDynamicEntity } from "../hooks/useDynamicEntity";
+import CardContent from "./CardContent";
 import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
 import {
@@ -86,7 +80,7 @@ export default function DynamicEntity({ entity, onError, onUpdate }) {
   };
 
   const finalData =
-    historyIdx !== null ? history?.[historyIdx]?.html || data : data;
+    historyIdx !== null ? history?.[historyIdx]?.parsed || data : data;
 
   if (loading && !data) return <Loading entity={entity} />;
 
@@ -97,14 +91,10 @@ export default function DynamicEntity({ entity, onError, onUpdate }) {
       radius="md"
       p="xl"
     >
-      <div
-        ref={watchBrokenImages}
-        className={`content-card ${entity._id}`}
-        dangerouslySetInnerHTML={{
-          __html: finalData,
-        }}
-      />
-      <Divider className="my-6" />
+      <div ref={watchBrokenImages} className={`content-card ${entity._id}`}>
+        <CardContent entityId={entity._id} rows={finalData || []} />
+      </div>
+      {!error && <Divider className="my-6" />}
       <div className="flex items-center justify-between flex-row-reverse">
         {error ? (
           <div className="text-xs font-mono flex items-center">

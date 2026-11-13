@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import axios from "axios";
 
 export const useDynamicEntity = (entity, onUpdate) => {
-  const [data, setData] = useState(entity.db?.html || "");
+  const [data, setData] = useState(entity.db?.parsed || null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const isFetchingRef = useRef(false);
@@ -23,7 +23,7 @@ export const useDynamicEntity = (entity, onUpdate) => {
           new Date(lastUpdatedAt).getTime() + milliseconds < Date.now();
 
         if (!shouldCallApi) {
-          setData(entity.db.html || "");
+          setData(entity.db.parsed || null);
           return;
         }
       }
@@ -40,7 +40,7 @@ export const useDynamicEntity = (entity, onUpdate) => {
         },
       };
 
-      setData(db.html || "");
+      setData(db.parsed || null);
       if (onUpdate) {
         onUpdate(entity._id, db);
       }
@@ -48,8 +48,8 @@ export const useDynamicEntity = (entity, onUpdate) => {
       console.error("Error fetching dynamic entity data:", err);
       setError(err.message || "Failed to fetch data");
 
-      if (entity.db?.html) {
-        setData(entity.db.html);
+      if (entity.db?.parsed) {
+        setData(entity.db.parsed);
       }
     } finally {
       isFetchingRef.current = false;
